@@ -603,7 +603,7 @@ public static class PdfBuilder
                 row.ConstantItem(270).Column(res =>
                 {
                     res.Item().Element(line => TotalDetailRow(line, "Total percepciones", string.Empty, string.Empty, n.TotalPercepciones ?? 0m));
-                    res.Item().Element(line => TotalDetailRow(line, "Total deducciones", string.Empty, string.Empty, -(n.TotalDeducciones ?? 0m)));
+                    res.Item().Element(line => TotalDetailRow(line, "Total deducciones", string.Empty, string.Empty, n.TotalDeducciones ?? 0m));
                     if ((n.TotalOtrosPagos ?? 0m) != 0m)
                         res.Item().Element(line => TotalDetailRow(line, "Otros pagos", string.Empty, string.Empty, n.TotalOtrosPagos ?? 0m));
                     res.Item().Element(line => TotalDetailRow(line, "Neto a pagar", string.Empty, string.Empty, neto, true));
