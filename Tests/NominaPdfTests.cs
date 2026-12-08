@@ -146,4 +146,33 @@ public class NominaPdfTests
         // Assert
         PdfTestHelpers.AssertValidPdf(pdfBytes);
     }
+
+    [Theory]
+    [InlineData(null, "Sal. base cot. apor.:")]
+    [InlineData("", "Sal. base cot. apor.:")]
+    [InlineData("   ", "Sal. base cot. apor.:")]
+    [InlineData("Salario Diario", "Salario Diario:")]
+    [InlineData("Salario Diario:", "Salario Diario:")]
+    [InlineData("  Salario diario  ", "Salario diario:")]
+    public void ResolverEtiquetaSalarioBaseCotApor_NormalizaYRespetaDefault(string? entrada, string esperada)
+    {
+        var opciones = entrada is null ? null : new PdfOpciones { EtiquetaSalarioBaseCotApor = entrada };
+        Assert.Equal(esperada, PdfBuilder.ResolverEtiquetaSalarioBaseCotApor(opciones));
+    }
+
+    [Fact]
+    public void Construir_DesdeXmlRealNomina1_ConEtiquetaPersonalizada_GeneraPdfValido()
+    {
+        var xmlPath = Path.Combine(AppContext.BaseDirectory, "TestData", "nomina_sample1.xml");
+        var cfdi = CfdiXmlParser.FromXml(File.ReadAllText(xmlPath));
+
+        var pdfDefault = PdfBuilder.Construir(cfdi);
+        var pdfCustom = PdfBuilder.Construir(cfdi, new PdfOpciones
+        {
+            EtiquetaSalarioBaseCotApor = "Salario Diario"
+        });
+
+        PdfTestHelpers.AssertValidPdf(pdfCustom);
+        Assert.False(pdfDefault.SequenceEqual(pdfCustom));
+    }
 }

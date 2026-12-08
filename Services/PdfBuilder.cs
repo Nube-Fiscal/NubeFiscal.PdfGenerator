@@ -20,7 +20,9 @@ public static class PdfBuilder
         QuestPDF.Settings.License = LicenseType.Community;
     }
 
-    public static byte[] Construir(CfdiPdfData cfdi)
+    public static byte[] Construir(CfdiPdfData cfdi) => Construir(cfdi, null);
+
+    public static byte[] Construir(CfdiPdfData cfdi, PdfOpciones? opciones)
     {
         var qrBytes = GenerarQr(cfdi);
 
@@ -35,13 +37,13 @@ public static class PdfBuilder
                 page.MarginTop(0.7f, Unit.Centimetre);
                 page.DefaultTextStyle(x => x.FontSize(7).FontFamily("Arial"));
                 page.Header().Element(container => ComposePageHeader(container, cfdi));
-                page.Content().PaddingTop(0).Element(container => ComposeContent(container, cfdi, qrBytes));
+                page.Content().PaddingTop(0).Element(container => ComposeContent(container, cfdi, qrBytes, opciones));
                 page.Footer().Element(ComposeFooter);
             });
         }).GeneratePdf();
     }
 
-    private static void ComposeContent(IContainer container, CfdiPdfData cfdi, byte[] qrBytes)
+    private static void ComposeContent(IContainer container, CfdiPdfData cfdi, byte[] qrBytes, PdfOpciones? opciones)
     {
         container.Column(col =>
         {
@@ -74,7 +76,7 @@ public static class PdfBuilder
                 col.Item().PaddingTop(4).PaddingBottom(22).Element(container => ComposeComplementoPago(container, cfdi));
 
             if (esNomina && cfdi.ComplementoNomina is not null)
-                col.Item().PaddingTop(6).Element(container => ComposeComplementoNomina(container, cfdi));
+                col.Item().PaddingTop(6).Element(container => ComposeComplementoNomina(container, cfdi, opciones));
 
             col.Item().PaddingTop(6).Element(container => ComposeFinalSection(container, cfdi, qrBytes));
         });
@@ -410,7 +412,7 @@ public static class PdfBuilder
         });
     }
 
-    private static void ComposeComplementoNomina(IContainer container, CfdiPdfData cfdi)
+    private static void ComposeComplementoNomina(IContainer container, CfdiPdfData cfdi, PdfOpciones? opciones)
     {
         var n = cfdi.ComplementoNomina!;
 
@@ -488,7 +490,7 @@ public static class PdfBuilder
                             right.Item().Element(c => NominaField(c, "Tipo de contrato:", DescripcionTipoContrato(n.TipoContrato)));
                             right.Item().Element(c => NominaField(c, "Tipo de jornada:", DescripcionTipoJornada(n.TipoJornada)));
                             right.Item().Element(c => NominaField(c, "Periodicidad:", DescripcionPeriodicidadPago(n.PeriodicidadPago)));
-                            right.Item().Element(c => NominaField(c, "Sal. base cot. apor.:", n.SalarioBaseCotApor.HasValue ? FormatMoney(n.SalarioBaseCotApor.Value) : null));
+                            right.Item().Element(c => NominaField(c, ResolverEtiquetaSalarioBaseCotApor(opciones), n.SalarioBaseCotApor.HasValue ? FormatMoney(n.SalarioBaseCotApor.Value) : null));
                             right.Item().Element(c => NominaField(c, "Sal. diario integrado:", n.SalarioDiarioIntegrado.HasValue ? FormatMoney(n.SalarioDiarioIntegrado.Value) : null));
                         });
                     });
@@ -610,6 +612,14 @@ public static class PdfBuilder
                 });
             });
         });
+    }
+
+    internal static string ResolverEtiquetaSalarioBaseCotApor(PdfOpciones? opciones)
+    {
+        var custom = opciones?.EtiquetaSalarioBaseCotApor?.Trim();
+        if (string.IsNullOrEmpty(custom))
+            return "Sal. base cot. apor.:";
+        return custom.EndsWith(':') ? custom : $"{custom}:";
     }
 
     private static void NominaField(IContainer container, string label, string? value, float labelWidth = 78f, bool alignRight = false)

@@ -339,6 +339,12 @@ cfdi.ComplementoNomina = new ComplementoNominaPdf
 };
 
 var pdfBytes = PdfBuilder.Construir(cfdi);
+
+// Opcional: personalizar etiquetas de presentación sin alterar los datos del CFDI
+var pdfPersonalizado = PdfBuilder.Construir(cfdi, new PdfOpciones
+{
+    EtiquetaSalarioBaseCotApor = "Salario Diario"
+});
 ```
 
 </details>
